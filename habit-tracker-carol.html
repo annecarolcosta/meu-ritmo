@@ -1,0 +1,371 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Karla:wght@400;500;600;700&display=swap');
+
+  #tracker-root {
+    --bg: #f6efe6;
+    --card: #fffdf8;
+    --ink: #2c2420;
+    --ink-soft: #7a6f65;
+    --wine: #7f2e3d;
+    --wine-soft: #d9b3ba;
+    --sage: #566b52;
+    --sage-soft: #c9d3c2;
+    --gold: #ad8945;
+    --gold-soft: #e6d3ae;
+    --line: #e6dccc;
+    font-family: 'Karla', sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    padding: 28px 18px 36px;
+    box-sizing: border-box;
+    min-height: 100%;
+  }
+  #tracker-root * { box-sizing: border-box; }
+
+  .wrap { max-width: 480px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 22px; }
+  .header .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 11px;
+    color: var(--wine);
+    font-weight: 700;
+  }
+  .header h1 {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 34px;
+    margin: 4px 0 2px;
+    color: var(--ink);
+  }
+  .header p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+
+  .stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .stat-card .num {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--wine);
+    line-height: 1;
+  }
+  .stat-card .lbl {
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    margin-top: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 16px 20px;
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .month-nav button {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--wine);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .month-nav button:hover { background: var(--wine-soft); }
+  .month-nav .month-label {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 6px;
+  }
+  .weekdays span {
+    text-align: center;
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .cell {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    position: relative;
+  }
+  .cell.empty { visibility: hidden; }
+  .cell.plain {
+    color: var(--ink-soft);
+  }
+  .cell.today.plain {
+    border: 1.5px solid var(--ink-soft);
+    border-radius: 10px;
+  }
+  .cell.scheduled {
+    cursor: pointer;
+    background: #f1e9dc;
+    color: var(--ink);
+    font-weight: 600;
+    border: 1.5px solid transparent;
+    transition: transform 0.1s ease;
+  }
+  .cell.scheduled:active { transform: scale(0.94); }
+  .cell.today.scheduled { border-color: var(--ink); }
+  .cell.scheduled .badge {
+    font-size: 8.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-top: 1px;
+    opacity: 0.75;
+  }
+  .cell.done-a { background: var(--wine); color: #fff; }
+  .cell.done-b { background: var(--sage); color: #fff; }
+  .cell.done-c { background: var(--gold); color: #fff; }
+  .cell.done .badge { opacity: 0.9; }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot.a { background: var(--wine); }
+  .dot.b { background: var(--sage); }
+  .dot.c { background: var(--gold); }
+
+  .hint {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: 14px;
+    font-style: italic;
+  }
+
+  .loading { text-align: center; padding: 40px 0; color: var(--ink-soft); font-size: 13px; }
+</style>
+
+<div id="tracker-root">
+  <div class="wrap">
+    <div class="header">
+      <div class="eyebrow">Cajuá &amp; Ballet</div>
+      <h1>Meu Ritmo</h1>
+      <p>Acompanhamento dos treinos de academia</p>
+    </div>
+
+    <div id="statsRow" class="stats"></div>
+
+    <div class="card">
+      <div class="month-nav">
+        <button id="prevBtn" aria-label="Mês anterior">‹</button>
+        <div class="month-label" id="monthLabel"></div>
+        <button id="nextBtn" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="weekdays">
+        <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+      </div>
+      <div class="grid" id="grid">
+        <div class="loading">Carregando...</div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot a"></span>Ter · Treino B</div>
+        <div class="legend-item"><span class="dot b"></span>Qua · Treino C</div>
+        <div class="legend-item"><span class="dot c"></span>Qui · Treino A</div>
+      </div>
+    </div>
+
+    <p class="hint">Toque no dia de treino para marcar como concluído</p>
+  </div>
+</div>
+
+<script>
+(function() {
+  const monthNames = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth();
+  let log = {};
+  const STORAGE_KEY = 'workout-log';
+
+  // weekday -> {css class suffix, badge letter}
+  // Tue(2)=B/sage, Wed(3)=C/gold, Thu(4)=A/wine  -- matches legend colors above
+  const scheduleMap = {
+    2: { cls: 'b', badge: 'B', doneCls: 'done-b' },
+    3: { cls: 'c', badge: 'C', doneCls: 'done-c' },
+    4: { cls: 'a', badge: 'A', doneCls: 'done-a' }
+  };
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function dateKey(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+
+  async function loadLog() {
+    try {
+      const res = await window.storage.get(STORAGE_KEY, false);
+      log = res && res.value ? JSON.parse(res.value) : {};
+    } catch (e) {
+      log = {};
+    }
+  }
+
+  async function saveLog() {
+    try {
+      await window.storage.set(STORAGE_KEY, JSON.stringify(log), false);
+    } catch (e) {
+      console.error('Falha ao salvar', e);
+    }
+  }
+
+  function scheduledDatesUpTo(limitDate, daysBack) {
+    const list = [];
+    const d = new Date(limitDate);
+    for (let i = 0; i < daysBack; i++) {
+      if (scheduleMap[d.getDay()]) {
+        list.push(dateKey(d.getFullYear(), d.getMonth(), d.getDate()));
+      }
+      d.setDate(d.getDate() - 1);
+    }
+    return list; // most recent first
+  }
+
+  function computeStats() {
+    // this month totals
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    let scheduledCount = 0, doneCount = 0;
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dow = new Date(viewYear, viewMonth, day).getDay();
+      if (scheduleMap[dow]) {
+        scheduledCount++;
+        if (log[dateKey(viewYear, viewMonth, day)]) doneCount++;
+      }
+    }
+
+    // streak, walking back from today across scheduled days only
+    const recent = scheduledDatesUpTo(today, 120);
+    let streak = 0;
+    for (const key of recent) {
+      const keyDate = new Date(key + 'T00:00:00');
+      if (keyDate > today) continue;
+      if (log[key]) streak++;
+      else break;
+    }
+
+    return { scheduledCount, doneCount, streak };
+  }
+
+  function renderStats() {
+    const { doneCount, scheduledCount, streak } = computeStats();
+    const statsRow = document.getElementById('statsRow');
+    statsRow.innerHTML =
+      '<div class="stat-card"><div class="num">' + doneCount + '/' + scheduledCount + '</div><div class="lbl">Treinos no mês</div></div>' +
+      '<div class="stat-card"><div class="num">' + streak + '</div><div class="lbl">Sequência atual</div></div>';
+  }
+
+  function renderCalendar() {
+    document.getElementById('monthLabel').textContent = monthNames[viewMonth] + ' ' + viewYear;
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+
+    const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDow; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'cell empty';
+      grid.appendChild(empty);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dow = new Date(viewYear, viewMonth, day).getDay();
+      const cell = document.createElement('div');
+      const isToday = (viewYear === today.getFullYear() && viewMonth === today.getMonth() && day === today.getDate());
+      const key = dateKey(viewYear, viewMonth, day);
+      const sched = scheduleMap[dow];
+
+      if (sched) {
+        const isDone = !!log[key];
+        cell.className = 'cell scheduled' + (isToday ? ' today' : '') + (isDone ? ' done ' + sched.doneCls : '');
+        cell.innerHTML = '<span>' + day + '</span><span class="badge">' + sched.badge + '</span>';
+        cell.addEventListener('click', async () => {
+          log[key] = !log[key];
+          await saveLog();
+          renderCalendar();
+          renderStats();
+        });
+      } else {
+        cell.className = 'cell plain' + (isToday ? ' today' : '');
+        cell.innerHTML = '<span>' + day + '</span>';
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCalendar();
+    renderStats();
+  });
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCalendar();
+    renderStats();
+  });
+
+  (async function init() {
+    await loadLog();
+    renderCalendar();
+    renderStats();
+  })();
+})();
+</script>
